@@ -8,4 +8,4 @@ A private website can also link to any other websites in Peergos, including thos
 
 The possibilities are huge here for a better, more private web that protects people from surveillance. You can also edit your website's directly in Peergos. It has never been easier to host your own website securely!
 
-[0] This is currently not true until browsers implement the [webrtc CSP](https://github.com/w3c/webappsec-csp/issues/92) which allows us to block any webrtc connections which can be used to exfiltrate data. 
+[0] This holds in the Peergos desktop and Android apps and in Chromium-based browsers from version 152, but not yet in Firefox or Safari, where a website could still send data out over WebRTC. See the [apps sandbox](./apps.md) for details.

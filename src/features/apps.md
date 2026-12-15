@@ -6,7 +6,7 @@ When an app is run, its HTML5 assets are rendered in a unique hostname (sha256(a
 
 <img alt="App sandbox" src="/img/sandbox.jpeg" class="center" style="width: 100%;" />
 
-[0] This is currently not true until browsers implement [webrtc CSP](https://github.com/w3c/webappsec-csp/issues/92) which blocks any webrtc connections. Browser issues for this are [firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=1783489), [Chrome](https://bugs.chromium.org/p/chromium/issues/detail?id=1225968). So only install apps from authors you trust for now, unless they don't require any permissions which is safe.
+[0] CSP doesn't cover WebRTC, DNS prefetch or preconnect, so Peergos blocks them separately. The desktop apps (Linux, Mac and Windows) and the Android app keep apps off the network entirely. The one exception is DNS prefetch on Android System WebView older than 152. In a browser, apps are also sent a [Connection-Allowlist](https://w3c.github.io/connection-allowlists/) header, which Chromium-based browsers enforce from version 152. Firefox and Safari don't support it yet, nor the [webrtc CSP](https://github.com/w3c/webappsec-csp/issues/92) ([firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=1783489)), so there an app could still send data out over WebRTC. In those browsers, only install apps from authors you trust, unless they don't require any permissions, which is safe.
 
 ## Use cases:
 1. Media Player App. The App should appear as a context menu item when a media file is selected on the Drive screen, or open straight onto the user's music folders from the Launcher, without asking for them again on every run.
