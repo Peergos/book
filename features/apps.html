@@ -177,7 +177,7 @@
 <p>Peergos Apps are a way to extend the Peergos platform to add custom functionality</p>
 <p>When an app is run, its HTML5 assets are rendered in a unique hostname (sha256(app path).$peergos-domain) of the peergos server, e.g. https://bciqjmdntozhuanb2c3ka5vtqpux75j5symbyomhkpnilndngl6iaspy.peergos.net. The app domain is isolated from the main peergos domain in a separate OS process, and from other apps. The app domain is also locked down with CSP http headers so it cannot make any external requests which could be used to exfilrate data [0]. Requests made by the app are intercepted in a service worker and translated to post messages which are sent to the main peergos tab. That is where the requests are checked for validity and permissions are enforced. By default, an app has no permissions and can only read its own assets. Most permissions are declared in the app's manifest, but access to folders in the user's drive is granted at runtime instead: the app asks, the user chooses a folder and approves it in a dialog, and they can revoke it at any time from the app's details on the Launcher (see <a href="#granted-folders">Granted folders</a>). Running an app also doesn't reveal its assets to the server - they are served via a service worker and post messages to the main peergos tab, and thus benefit from all the existing privacy protections in Peergos.</p>
 <img alt="App sandbox" src="/img/sandbox.jpeg" class="center" style="width: 100%;" />
-<p>[0] This is currently not true until browsers implement <a href="https://github.com/w3c/webappsec-csp/issues/92">webrtc CSP</a> which blocks any webrtc connections. Browser issues for this are <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1783489">firefox</a>, <a href="https://bugs.chromium.org/p/chromium/issues/detail?id=1225968">Chrome</a>. So only install apps from authors you trust for now, unless they don't require any permissions which is safe.</p>
+<p>[0] CSP doesn't cover WebRTC, DNS prefetch or preconnect, so Peergos blocks them separately. The desktop apps (Linux, Mac and Windows) and the Android app keep apps off the network entirely. The one exception is DNS prefetch on Android System WebView older than 152. In a browser, apps are also sent a <a href="https://w3c.github.io/connection-allowlists/">Connection-Allowlist</a> header, which Chromium-based browsers enforce from version 152. Firefox and Safari don't support it yet, nor the <a href="https://github.com/w3c/webappsec-csp/issues/92">webrtc CSP</a> (<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1783489">firefox</a>), so there an app could still send data out over WebRTC. In those browsers, only install apps from authors you trust, unless they don't require any permissions, which is safe.</p>
 <h2 id="use-cases"><a class="header" href="#use-cases">Use cases:</a></h2>
 <ol>
 <li>
@@ -279,6 +279,9 @@ let filePath = url.searchParams.get("path");
 <li>
 <p>If the file is a media file with a thumbnail, provide ?preview=true to the request to have the thumbnail returned in the Response as a Base64 string.</p>
 </li>
+<li>
+<p>A file's response carries an ETag header: the file's tree hash, in quotes. Writing the whole file with PUT gives it the tag of its new contents. A file written by an older Peergos may have none, as has one appended to with PATCH until it is next written whole with PUT.</p>
+</li>
 </ol>
 <p>POST – Create a resource</p>
 <p>Response code: 201 – create success. See Response header field: location</p>
@@ -288,6 +291,17 @@ let filePath = url.searchParams.get("path");
 <p>Response code: 201 – create success. See Response header field: location</p>
 <p>200 – for update success</p>
 <p>400 – request failed</p>
+<p>412 – the request had an If-Match header and the file is no longer that version, or isn't there: nothing was written</p>
+<p>To write only over the version the app read, send the ETag a GET gave in an If-Match header (RFC 9110). If another device has saved the file since, the write is refused with 412, also when the two writes happen at the same moment, so neither save is lost: read the file again and make the change on what is there now. A device can take a few seconds to see another's save, so a read straight after a 412 may still give the version it had, and a write based on it another 412: wait a moment before each new try, a little longer each time. If-Match is honoured on a PUT to /peergos-api/v0/data/; older Peergos versions ignore it, as do writes anywhere else, such as to a granted folder or to the file the App was opened on.</p>
+<pre><code class="language-js">let r = await fetch('/peergos-api/v0/data/notes.json');
+let tag = r.headers.get('ETag');
+let notes = await r.json();
+notes.push(newNote);
+let put = await fetch('/peergos-api/v0/data/notes.json', {method: 'PUT', headers: tag ? {'If-Match': tag} : {}, body: JSON.stringify(notes)});
+if (put.status == 412) {
+    // changed on another device since the read: wait a moment, read it again and add the note to that
+}
+</code></pre>
 <p>DELETE – delete a file</p>
 <p>204 – delete success</p>
 <p>400 – request failed</p>
@@ -298,6 +312,7 @@ let filePath = url.searchParams.get("path");
 <p>/peergos-api/v0/save/filename.txt</p>
 <p>Request body set to contents of file to save</p>
 <p>Response code: 200 or 201 – success.</p>
+<p>If a file of the chosen name is already there, Peergos asks the user whether to replace it; if not, the user can choose another name.</p>
 <p>GET - launch folder picker</p>
 <p>/peergos-api/v0/folders</p>
 <p>Optional url parameter ?multiple="false" to only select one folder in picker.</p>
