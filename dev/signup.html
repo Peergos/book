@@ -180,7 +180,7 @@
 <p>Register the username</p>
 <ul>
 <li>Hash the password and username through scrypt to get the auth key pair, and symmetric root key.</li>
-<li>Generate a random identity keypair</li>
+<li>Generate a random identity keypair (SLH-DSA)</li>
 <li>Generate a signed username claim including an expiry, and the ipfs node id of the storage server (the server we are signing up through) This is just identity.sign(username, expiry, [storage id])</li>
 <li>Send this claim to the pki node for confirmation</li>
 </ul>
@@ -191,7 +191,7 @@
 <li>Write the public identity key to ipfs</li>
 <li>Write the public following key to ipfs</li>
 <li>Create a <a href="/architecture/writer.html">WriterData</a> for the identity key pair with the two resulting public key hashes</li>
-<li>Generate a random key pair to control writes to the users filesystem. Add this key pair as an owned key to the identity WriterData.</li>
+<li>Generate a random key pair (a hybrid of Ed25519 and ML-DSA) to control writes to the users filesystem. Add this key pair as an owned key to the identity WriterData.</li>
 <li>Commit the identity WriterData (write it to ipfs and set the mutable pointer for the identity key pair to the resulting hash).</li>
 </ul>
 </li>

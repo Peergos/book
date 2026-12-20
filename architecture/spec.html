@@ -177,8 +177,17 @@
 <p>The wire protocol is standard libp2p. This is specified <a href="https://github.com/libp2p/specs">here</a>.</p>
 <p>The serialization format for blocks is <a href="https://ipld.io/specs/codecs/dag-cbor/spec/">dag-cbor</a>, or raw (unformatted).</p>
 <p>Merkle links are encoded as Cids, whose specification is <a href="https://github.com/multiformats/cid">here</a>.</p>
-<p>Public signing keys are encoded in cbor, with format specified <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java#L44">here</a>.</p>
-<p>Public encryption keys are encoded in cbor, with format specified <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java#L44">here</a>.</p>
+<p>Public signing keys are encoded in cbor, as a list starting with the key type. The types are listed <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/PublicSigningKey.java">here</a>, and their formats are:</p>
+<ul>
+<li><a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java">Ed25519</a>, used by older accounts</li>
+<li><a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/mldsa/HybridEd25519MLDSAPublicKey.java">Hybrid Ed25519 and ML-DSA-44</a>, used for writing keys</li>
+<li><a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/slhdsa/SlhdsaPublicKey.java">SLH-DSA-SHA2-128f</a>, used for identity keys</li>
+</ul>
+<p>Public encryption keys are encoded in cbor, as a list starting with the key type. The types are listed <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/PublicBoxingKey.java">here</a>, and their formats are:</p>
+<ul>
+<li><a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Curve25519PublicKey.java">Curve25519</a>, used by older accounts</li>
+<li><a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/mlkem/HybridCurve25519MLKEMPublicKey.java">Hybrid Curve25519 and ML-KEM-1024</a></li>
+</ul>
 <p>The cryptree+ structure is specified <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/user/fs/cryptree/CryptreeNode.java">here</a>.</p>
 <p>The server API is specified <a href="https://github.com/Peergos/Peergos/tree/master/src/peergos/server/net">here</a></p>
 <p>The Compressed Hash-Array Mapped Prefix-Tree (CHAMP) structure is specified and implemented <a href="https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/hamt/Champ.java">here</a>.</p>
