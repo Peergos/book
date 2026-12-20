@@ -6,9 +6,14 @@ The serialization format for blocks is [dag-cbor](https://ipld.io/specs/codecs/d
 
 Merkle links are encoded as Cids, whose specification is [here](https://github.com/multiformats/cid).
 
-Public signing keys are encoded in cbor, with format specified [here](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java#L44).
+Public signing keys are encoded in cbor, as a list starting with the key type. The types are listed [here](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/PublicSigningKey.java), and their formats are:
+- [Ed25519](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java), used by older accounts
+- [Hybrid Ed25519 and ML-DSA-44](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/mldsa/HybridEd25519MLDSAPublicKey.java), used for writing keys
+- [SLH-DSA-SHA2-128f](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/slhdsa/SlhdsaPublicKey.java), used for identity keys
 
-Public encryption keys are encoded in cbor, with format specified [here](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Ed25519PublicKey.java#L44).
+Public encryption keys are encoded in cbor, as a list starting with the key type. The types are listed [here](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/PublicBoxingKey.java), and their formats are:
+- [Curve25519](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/curve25519/Curve25519PublicKey.java), used by older accounts
+- [Hybrid Curve25519 and ML-KEM-1024](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/crypto/asymmetric/mlkem/HybridCurve25519MLKEMPublicKey.java)
 
 The cryptree+ structure is specified [here](https://github.com/Peergos/Peergos/blob/master/src/peergos/shared/user/fs/cryptree/CryptreeNode.java).
 
